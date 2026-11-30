@@ -31,6 +31,8 @@
 
 更新记录（`lbi.h`）
 ---
+2026/11/30 UPD：新增`loong::gamma()`和`loong::fact()`函数。
+
 2026/9/6 UPD：修复了一些bug。
 
 2026/8/30 UPD：新增`to_c_str()`成员函数和`loong::lBI_to_c_str()`函数。再次兼容 C++ 98。
@@ -41,7 +43,7 @@
 
 2026/8/25 UPD：无用的更改。
 
-2026/7/30 UPD：新增`loong::atan()`、`loong::atan2()`和`loong::atanh()`，兼容以前的代码及 C++ 98。
+2026/7/30 UPD：新增`loong::atan()`、`loong::atan2()`和`loong::atanh()`函数，兼容以前的代码及 C++ 98。
 
 2026/6/30 UPD：新增`std::hash<loong::lBI>`。
 
@@ -104,6 +106,8 @@
 
 更新记录（`lbi_c.h`）
 ---
+2026/11/30 UPD：新增`lBI_gamma()`和`lBI_fact()`函数。
+
 2026/8/30 UPD：修复了一些bug。
 
 2026/8/28 UPD：初次上传代码。

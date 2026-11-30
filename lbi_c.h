@@ -1,3 +1,4 @@
+#ifndef ibi
 #ifndef ibi_c
 #define ibi_c
 #include <stdio.h>
@@ -16,8 +17,8 @@
 #define True_Infinity (struct lBI){INFINITY, INFINITY}
 #define Nev_True_Infinity (struct lBI){- INFINITY, - INFINITY}
 #define lBI_NAN (struct lBI){NAN, NAN}
-#define max(a, b) ((a > b)? (a): (b))
-#define min(a, b) ((a > b)? (b): (a))
+#define max(a, b) (((a) > (b))? (a): (b))
+#define min(a, b) (((a) > (b))? (b): (a))
 #if !(!defined(__STRICT_ANSI__) || defined(_POSIX_C_SOURCE) || defined(_POSIX_SOURCE) || defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) || defined(_BSD_SOURCE) || defined(_USE_MATH_DEFINES))
 #define M_E	2.7182818284590452354
 #define M_PI 3.14159265358979323846
@@ -56,6 +57,8 @@ struct lBI lBI_acos(struct lBI a);
 struct lBI lBI_asin(struct lBI a);
 struct lBI lBI_atan(struct lBI a);
 struct lBI lBI_atan2(struct lBI a, struct lBI b);
+struct lBI lBI_gamma(struct lBI a);	
+struct lBI lBI_fact(struct lBI a);
 bool lBI_isnan(struct lBI a);
 struct lBI lBI_format(struct lBI a);
 struct lBI print_lBI(struct lBI a, int b, bool c);
@@ -870,6 +873,23 @@ struct lBI lBI_atan(struct lBI a)
 struct lBI lBI_atan2(struct lBI a, struct lBI b)
 {
 	return int_to_lBI(atan2(lBI_to_int(a), lBI_to_int(b)));
+}
+struct lBI lBI_gamma(struct lBI a)
+{
+	// \ln\Gamma(x)\approx \frac12\ln(2\pi) +(t+\frac12)\ln t-t +\frac1{12t}-\frac1{360t^3} +\frac1{1260t^5}-\frac1{1680t^7}, \qquad t=x-1
+	struct lBI t = lBI_minus(a, lBI{1, 0});
+	lBI a1 = lBI_multi(lBI_div((struct lBI){1, 0}, (struct lBI){2, 0}), lBI_log(lBI_multi((struct lBI){2, 0}, lBI_PI)));
+	a1 = lBI_plus(a1, lBI_multi(lBI_plus(t, lBI_div((struct lBI){1, 0}, (struct lBI){2, 0})), lBI_log(t)));
+	a1 = lBI_minus(a1, t);
+	a1 = lBI_plus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){1.2, 1}, t)));
+	a1 = lBI_minus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){3.6, 2}, lBI_pow(t, (struct lBI){3, 0}))));
+	a1 = lBI_plus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){1.26, 3}, lBI_pow(t, (struct lBI){5, 0}))));
+	a1 = lBI_minus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){1.68, 3}, lBI_pow(t, (struct lBI){7, 0}))));
+	return lBI_pow(lBI_E, a1);
+}
+struct lBI lBI_fact(struct lBI a)
+{
+	return lBI_gamma(lBI_plus(a, (struct lBI){1, 0}));
 }
 bool lBI_isnan(struct lBI a)
 {
@@ -1724,4 +1744,5 @@ void lBI_to_str(struct lBI a, int b, char* c)
 	}	
 	strcpy(c, buff);
 }
+#endif
 #endif

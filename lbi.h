@@ -1,3 +1,7 @@
+#ifndef __cplusplus
+#include "lbi_c.h"
+#else
+#ifndef ibi_c
 #ifndef ibi
 #define ibi
 #include <iostream>
@@ -18,8 +22,8 @@
 #define Nev_True_Infinity loong::lBI(- INFINITY, - INFINITY)
 #define lBI_NAN loong::lBI(NAN, NAN)
 #if __cplusplus <= 199711L
-#define max(a, b) ((a > b)? (a): (b))
-#define min(a, b) ((a > b)? (b): (a))
+#define max(a, b) (((a) > (b))? (a): (b))
+#define min(a, b) (((a) > (b))? (b): (a))
 #endif
 #if !(!defined(__STRICT_ANSI__) || defined(_POSIX_C_SOURCE) || defined(_POSIX_SOURCE) || defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) || defined(_BSD_SOURCE) || defined(_USE_MATH_DEFINES))
 #define M_E	2.7182818284590452354
@@ -62,13 +66,13 @@ namespace loong
 	lBI asin(lBI a);
 	lBI atan(lBI a);
 	lBI atan2(lBI a, lBI b);
+	lBI gamma(lBI a);	
+	lBI fact(lBI a);
 	bool isnan(lBI a);
 	lBI lBI_format(lBI a);
 	lBI print_lBI(lBI a, int b, bool c);
 	double lBI_to_int(lBI a);
-	#if __cplusplus >= 201103L
 	std::string lBI_to_str_old(lBI a, int b = 9);
-	#endif
     std::string lBI_to_str(lBI a, int b = 9);
     const char* lBI_to_c_str(lBI a, int b = 9);
 	std::istream& operator>>(std::istream& is, lBI& p);
@@ -470,362 +474,6 @@ namespace loong
 			}
 			return *this;
 		}
-		#if __cplusplus >= 201103L
-		std::string to_str_old(int a = 9)
-		{
-			if (a == 0)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else
-				{
-					return std::to_string(x) + "e" + std::to_string(e);
-				}
-			}
-			else if (a == 1)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else
-				{
-					return std::to_string(x) + " " + std::to_string(e);
-				}
-			}
-			else if (a == 2)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else
-				{
-					return std::to_string(x) + "x10^" + std::to_string(e);
-				}
-			}
-			else if (a == 3)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else
-				{			
-					return std::to_string(x) + "*10^" + std::to_string(e);
-				}
-			}
-			else if (a == 4)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else if (x < 0)
-				{
-					return "-e" + std::to_string(log10(neg(*this)).to_int());
-				}
-				else if (x == 0)
-				{
-					return "e(-inf)";
-				}
-				else
-				{
-					return "e" + std::to_string(log10(*this).to_int());
-				}
-			}
-			else if (a == 5)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else if (x < 0)
-				{
-					return "-e" + std::to_string(e);
-				}
-				else
-				{
-					return "e" + std::to_string(e);
-				}
-			}
-			else if (a == 6)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else if (x == 0)
-				{
-					return "e(-e(inf))";
-				}
-				else if (x < 0)
-				{
-					if (log10(neg(*this)) > lBI(0, 0))
-					{
-						return "-ee" + std::to_string(log10(log10(neg(*this))).to_int());
-					}
-					else if (log10(neg(*this)) == lBI(0, 0))
-					{
-						return "-ee(-inf)";
-					}
-					else
-					{
-						return "-e(-e" + std::to_string(log10(neg(log10(neg(*this)))).to_int()) + ")";
-					}
-				}
-				else
-				{
-					if (log10(*this) > lBI(0, 0))
-					{
-						return "ee" + std::to_string(log10(log10(*this)).to_int());
-					}
-					else if (log10(*this) == lBI(0, 0))
-					{
-						return "ee(-inf)";
-					}
-					else
-					{
-						return "e(-e" + std::to_string(log10(neg(log10(*this))).to_int()) + ")";
-					}
-				}
-			}
-			else if (a == 7)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else if (x == 0)
-				{
-					return "10^(-10^(inf))";
-				}
-				else if (x < 0)
-				{
-					if (log10(neg(*this)) > lBI(0, 0))
-					{
-						return "-10^^" + std::to_string(log10(log10(neg(*this))).to_int());
-					}
-					else if (log10(neg(*this)) == lBI(0, 0))
-					{
-						return "-10^^(-inf)";
-					}
-					else
-					{
-						return "-10^(-10^" + std::to_string(log10(neg(log10(neg(*this)))).to_int()) + ")";
-					}
-				}
-				else
-				{
-					if (log10(*this) > lBI(0, 0))
-					{
-						return "10^^" + std::to_string(log10(log10(*this)).to_int());
-					}
-					else if (log10(*this) == lBI(0, 0))
-					{
-						return "10^^(-inf)";
-					}
-					else
-					{
-						return "10^(-10^" + std::to_string(log10(neg(log10(*this))).to_int()) + ")";
-					}
-				}
-			}
-			else if (a == 8)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else
-				{
-					return std::to_string(lBI_to_int(*this));
-				}
-			}
-			else if (a == 9)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else if (std::fabs(e) < 6)
-				{
-					return std::to_string(lBI_to_int(*this));
-				}
-				else if (std::fabs(e) < 1e6)
-				{
-					return std::to_string(x) + "e" + std::to_string(e);
-				}
-				else 
-				{
-					return "e" + std::to_string(log10(*this).to_int());
-				}
-			}
-			else if (a == 10)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else if (std::fabs(e) < 6)
-				{
-					return std::to_string(lBI_to_int(*this));
-				}
-				else if (std::fabs(e) < 1e6)
-				{
-					return std::to_string(x) + "*10^" + std::to_string(e);
-				}
-				else 
-				{
-					return "10^" + std::to_string(log10(*this).to_int());
-				}
-			}
-			else if (a == 11)
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else if (std::fabs(e) < 6)
-				{
-					return std::to_string(lBI_to_int(*this));
-				}
-				else if (std::fabs(e) < 1e6)
-				{
-					return std::to_string(x) + "x10^" + std::to_string(e);
-				}
-				else 
-				{
-					return "10^" + std::to_string(log10(*this).to_int());
-				}
-			}
-			else
-			{
-				if (std::isnan(x) || std::isnan(e))
-				{
-					return "nan";
-				}				
-				else if (x == INFINITY || e == INFINITY)
-				{
-					return "inf";
-				}
-				else if (x == - INFINITY || e == - INFINITY)
-				{
-					return "-inf";
-				}
-				else if (std::fabs(e) < 6)
-				{
-					return std::to_string(lBI_to_int(*this));
-				}
-				else if (std::fabs(e) < 1e6)
-				{
-					return std::to_string(x) + "e" + std::to_string(e);
-				}
-				else 
-				{
-					return "e" + std::to_string(log10(*this).to_int());
-				}
-			}
-		}
-		#endif
         std::string to_str(int a = 9)
 		{
             char buff[1024];
@@ -1211,6 +859,367 @@ namespace loong
             std::string ans = buff;
 			return ans;
 		}
+		#if __cplusplus >= 201103L
+		std::string to_str_old(int a = 9)
+		{
+			if (a == 0)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else
+				{
+					return std::to_string(x) + "e" + std::to_string(e);
+				}
+			}
+			else if (a == 1)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else
+				{
+					return std::to_string(x) + " " + std::to_string(e);
+				}
+			}
+			else if (a == 2)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else
+				{
+					return std::to_string(x) + "x10^" + std::to_string(e);
+				}
+			}
+			else if (a == 3)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else
+				{			
+					return std::to_string(x) + "*10^" + std::to_string(e);
+				}
+			}
+			else if (a == 4)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else if (x < 0)
+				{
+					return "-e" + std::to_string(log10(neg(*this)).to_int());
+				}
+				else if (x == 0)
+				{
+					return "e(-inf)";
+				}
+				else
+				{
+					return "e" + std::to_string(log10(*this).to_int());
+				}
+			}
+			else if (a == 5)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else if (x < 0)
+				{
+					return "-e" + std::to_string(e);
+				}
+				else
+				{
+					return "e" + std::to_string(e);
+				}
+			}
+			else if (a == 6)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else if (x == 0)
+				{
+					return "e(-e(inf))";
+				}
+				else if (x < 0)
+				{
+					if (log10(neg(*this)) > lBI(0, 0))
+					{
+						return "-ee" + std::to_string(log10(log10(neg(*this))).to_int());
+					}
+					else if (log10(neg(*this)) == lBI(0, 0))
+					{
+						return "-ee(-inf)";
+					}
+					else
+					{
+						return "-e(-e" + std::to_string(log10(neg(log10(neg(*this)))).to_int()) + ")";
+					}
+				}
+				else
+				{
+					if (log10(*this) > lBI(0, 0))
+					{
+						return "ee" + std::to_string(log10(log10(*this)).to_int());
+					}
+					else if (log10(*this) == lBI(0, 0))
+					{
+						return "ee(-inf)";
+					}
+					else
+					{
+						return "e(-e" + std::to_string(log10(neg(log10(*this))).to_int()) + ")";
+					}
+				}
+			}
+			else if (a == 7)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else if (x == 0)
+				{
+					return "10^(-10^(inf))";
+				}
+				else if (x < 0)
+				{
+					if (log10(neg(*this)) > lBI(0, 0))
+					{
+						return "-10^^" + std::to_string(log10(log10(neg(*this))).to_int());
+					}
+					else if (log10(neg(*this)) == lBI(0, 0))
+					{
+						return "-10^^(-inf)";
+					}
+					else
+					{
+						return "-10^(-10^" + std::to_string(log10(neg(log10(neg(*this)))).to_int()) + ")";
+					}
+				}
+				else
+				{
+					if (log10(*this) > lBI(0, 0))
+					{
+						return "10^^" + std::to_string(log10(log10(*this)).to_int());
+					}
+					else if (log10(*this) == lBI(0, 0))
+					{
+						return "10^^(-inf)";
+					}
+					else
+					{
+						return "10^(-10^" + std::to_string(log10(neg(log10(*this))).to_int()) + ")";
+					}
+				}
+			}
+			else if (a == 8)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else
+				{
+					return std::to_string(lBI_to_int(*this));
+				}
+			}
+			else if (a == 9)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else if (std::fabs(e) < 6)
+				{
+					return std::to_string(lBI_to_int(*this));
+				}
+				else if (std::fabs(e) < 1e6)
+				{
+					return std::to_string(x) + "e" + std::to_string(e);
+				}
+				else 
+				{
+					return "e" + std::to_string(log10(*this).to_int());
+				}
+			}
+			else if (a == 10)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else if (std::fabs(e) < 6)
+				{
+					return std::to_string(lBI_to_int(*this));
+				}
+				else if (std::fabs(e) < 1e6)
+				{
+					return std::to_string(x) + "*10^" + std::to_string(e);
+				}
+				else 
+				{
+					return "10^" + std::to_string(log10(*this).to_int());
+				}
+			}
+			else if (a == 11)
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else if (std::fabs(e) < 6)
+				{
+					return std::to_string(lBI_to_int(*this));
+				}
+				else if (std::fabs(e) < 1e6)
+				{
+					return std::to_string(x) + "x10^" + std::to_string(e);
+				}
+				else 
+				{
+					return "10^" + std::to_string(log10(*this).to_int());
+				}
+			}
+			else
+			{
+				if (std::isnan(x) || std::isnan(e))
+				{
+					return "nan";
+				}				
+				else if (x == INFINITY || e == INFINITY)
+				{
+					return "inf";
+				}
+				else if (x == - INFINITY || e == - INFINITY)
+				{
+					return "-inf";
+				}
+				else if (std::fabs(e) < 6)
+				{
+					return std::to_string(lBI_to_int(*this));
+				}
+				else if (std::fabs(e) < 1e6)
+				{
+					return std::to_string(x) + "e" + std::to_string(e);
+				}
+				else 
+				{
+					return "e" + std::to_string(log10(*this).to_int());
+				}
+			}
+		}
+		#else
+		std::string to_str_old(int a = 9)
+		{
+			return (*this).to_str(a);
+		}
+		#endif
         const char* to_c_str(int a = 9)
 		{
             return to_str(a).c_str();
@@ -2314,6 +2323,16 @@ namespace loong
 	{
 		return int_to_lBI(std::atan2(lBI_to_int(a), lBI_to_int(b)));
 	}
+	lBI gamma(lBI a)
+	{
+		// \ln\Gamma(x)\approx \frac12\ln(2\pi) +(t+\frac12)\ln t-t +\frac1{12t}-\frac1{360t^3} +\frac1{1260t^5}-\frac1{1680t^7}, \qquad t=x-1
+		lBI t = a - lBI(1, 0);
+		return pow(lBI_E, lBI(1.0 / 2.0) * log(2 * lBI_PI) + (t + lBI(1.0 / 2.0)) * log(t) - t + lBI(1.0 / 12.0) * lBI(1, 0) / t - lBI(1.0 / 360.0) * lBI(1, 0) / pow(t, lBI(3, 0)) + lBI(1.0 / 1260.0) * lBI(1, 0) / pow(t, lBI(5, 0)) - lBI(1.0 / 1680.0) * lBI(1, 0) / pow(t, lBI(7, 0)));
+	}
+	lBI fact(lBI a)
+	{
+		return gamma(a + lBI(1, 0));
+	}
 	bool isnan(lBI a)
 	{
 		if (std::isnan(a.x) || std::isnan(a.e))
@@ -2341,6 +2360,11 @@ namespace loong
 	std::string lBI_to_str_old(lBI a, int b)
 	{
 		return a.to_str_old(b);
+	}
+	#else
+	std::string lBI_to_str_old(lBI a, int b)
+	{
+		return a.to_str(b);
 	}
 	#endif
     std::string lBI_to_str(lBI a, int b)
@@ -2807,5 +2831,7 @@ namespace std
         }
     };
 }
+#endif
+#endif
 #endif
 #endif
