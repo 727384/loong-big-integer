@@ -39,6 +39,7 @@ struct lBI lBI_pow(struct lBI a, struct lBI b);
 struct lBI lBI_sqrtx(struct lBI a, struct lBI b);
 struct lBI lBI_hypot(struct lBI a, struct lBI b);
 struct lBI lBI_sqrt(struct lBI a);
+struct lBI lBI_cbrt(struct lBI a);
 struct lBI lBI_exp(struct lBI a);
 struct lBI lBI_abs(struct lBI a);
 struct lBI lBI_reci(struct lBI a);
@@ -870,7 +871,35 @@ struct lBI lBI_atan(struct lBI a)
 }
 struct lBI lBI_atan2(struct lBI a, struct lBI b)
 {
-	return int_to_lBI(atan2(lBI_to_int(a), lBI_to_int(b)));
+	if (isnan(a.x) || isnan(a.e) || isnan(b.x) || isnan(b.e))
+	{
+		return lBI{NAN, NAN};
+	}
+	if (lBI_g(b, lBI{0, 0}))
+	{
+		return lBI_atan(lBI_div(a, b));
+	}
+	else if (lBI_ge(a, lBI{0, 0}) && lBI_l(b, lBI{0, 0}))
+	{
+		return lBI_plus(lBI_atan(lBI_div(a, b)), lBI_PI);
+	}
+	else if (lBI_l(a, lBI{0, 0}) && lBI_l(b, lBI{0, 0}))
+	{
+		return lBI_minus(lBI_atan(lBI_div(a, b)), lBI_PI);
+	}
+	else if (lBI_g(a, lBI{0, 0}))
+	{
+		return int_to_lBI(M_PI / 2);
+	}
+	else if (lBI_l(a, lBI{0, 0}))
+	{
+		return int_to_lBI(- M_PI / 2);
+	}
+	else
+	{
+		return lBI_NAN;
+	}
+
 }
 struct lBI lBI_gamma(struct lBI a)
 {

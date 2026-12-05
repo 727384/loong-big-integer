@@ -46,6 +46,7 @@ namespace loong
 	lBI sqrtx(lBI a, lBI b);
 	lBI hypot(lBI a, lBI b);
 	lBI sqrt(lBI a);
+	lBI cbrt(lBI a);
 	lBI exp(lBI a);
 	lBI abs(lBI a);
 	lBI reci(lBI a);
@@ -66,7 +67,7 @@ namespace loong
 	lBI fact(lBI a);
 	bool isnan(lBI a);
 	lBI lBI_format(lBI a);
-	lBI print_lBI(lBI a, int b, bool c);
+	lBI print_lBI(lBI a, int b = 9, bool c = 0);
 	double lBI_to_int(lBI a);
 	std::string lBI_to_str_old(lBI a, int b = 9);
     std::string lBI_to_str(lBI a, int b = 9);
@@ -2317,7 +2318,34 @@ namespace loong
 	}
 	lBI atan2(lBI a, lBI b)
 	{
-		return int_to_lBI(std::atan2(lBI_to_int(a), lBI_to_int(b)));
+		if (std::isnan(a.x) || std::isnan(a.e) || std::isnan(b.x) || std::isnan(b.e))
+		{
+			return lBI(NAN, NAN);
+		}
+		if (b > lBI(0, 0))
+		{
+			return atan(a / b);
+		}
+		else if (a >= lBI(0, 0) && b < lBI(0))
+		{
+			return atan(a / b) + lBI_PI;
+		}
+		else if (a < lBI(0, 0) && b < lBI(0))
+		{
+			return atan(a / b) - lBI_PI;
+		}
+		else if (a > lBI(0, 0))
+		{
+			return lBI(M_PI / 2);
+		}
+		else if (a < lBI(0, 0))
+		{
+			return lBI(- M_PI / 2);
+		}
+		else
+		{
+			return lBI(NAN, NAN);
+		}
 	}
 	lBI gamma(lBI a)
 	{
@@ -2348,7 +2376,7 @@ namespace loong
 	{
 		return a.format();
 	}
-	lBI print_lBI(lBI a, int b = 9, bool c = 0)
+	lBI print_lBI(lBI a, int b, bool c)
 	{
 		return a.print(b, c);
 	}
