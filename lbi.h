@@ -21,10 +21,6 @@
 #define True_Infinity loong::lBI(INFINITY, INFINITY)
 #define Nev_True_Infinity loong::lBI(- INFINITY, - INFINITY)
 #define lBI_NAN loong::lBI(NAN, NAN)
-#if __cplusplus <= 199711L
-#define max(a, b) (((a) > (b))? (a): (b))
-#define min(a, b) (((a) > (b))? (b): (a))
-#endif
 #if !(!defined(__STRICT_ANSI__) || defined(_POSIX_C_SOURCE) || defined(_POSIX_SOURCE) || defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) || defined(_BSD_SOURCE) || defined(_USE_MATH_DEFINES))
 #define M_E	2.7182818284590452354
 #define M_PI 3.14159265358979323846
@@ -2326,6 +2322,10 @@ namespace loong
 	lBI gamma(lBI a)
 	{
 		// \ln\Gamma(x)\approx \frac12\ln(2\pi) +(t+\frac12)\ln t-t +\frac1{12t}-\frac1{360t^3} +\frac1{1260t^5}-\frac1{1680t^7}, \qquad t=x-1
+		if (a.x < 0)
+		{
+			return lBI(1, 0) / a;
+		}
 		lBI t = a - lBI(1, 0);
 		return pow(lBI_E, lBI(1.0 / 2.0) * log(2 * lBI_PI) + (t + lBI(1.0 / 2.0)) * log(t) - t + lBI(1.0 / 12.0) * lBI(1, 0) / t - lBI(1.0 / 360.0) * lBI(1, 0) / pow(t, lBI(3, 0)) + lBI(1.0 / 1260.0) * lBI(1, 0) / pow(t, lBI(5, 0)) - lBI(1.0 / 1680.0) * lBI(1, 0) / pow(t, lBI(7, 0)));
 	}
