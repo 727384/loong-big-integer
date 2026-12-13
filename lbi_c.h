@@ -6,6 +6,12 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#ifndef INFINITY
+#define INFINITY (1.0 / 0.0)
+#endif
+#ifndef NAN
+#define NAN (0.0 / 0.0)
+#endif
 #define lBI_E int_to_lBI(M_E)
 #define lBI_PI int_to_lBI(M_PI)
 #define lBI_Infinity lBI_pow((struct lBI){2, 0}, (struct lBI){1.024, 3})
@@ -57,7 +63,10 @@ struct lBI lBI_asin(struct lBI a);
 struct lBI lBI_atan(struct lBI a);
 struct lBI lBI_atan2(struct lBI a, struct lBI b);
 struct lBI lBI_gamma(struct lBI a);	
+struct lBI lBI_tgamma(struct lBI a);	
+struct lBI lBI_lgamma(struct lBI a);	
 struct lBI lBI_fact(struct lBI a);
+struct lBI lBI_sgn(struct lBI a);
 bool lBI_isnan(struct lBI a);
 struct lBI lBI_format(struct lBI a);
 struct lBI print_lBI(struct lBI a, int b, bool c);
@@ -415,7 +424,8 @@ struct lBI str_to_lBI(char* a)
 	{
 		return ans;
 	}
-	for (int i = 0; i < strlen(a); i ++)
+	int i = 0;
+	for (; i < strlen(a); i ++)
 	{
 		if (a[i] == 'e' || a[i] == 'E' || a[i] == ' ')
 		{
@@ -873,25 +883,25 @@ struct lBI lBI_atan2(struct lBI a, struct lBI b)
 {
 	if (isnan(a.x) || isnan(a.e) || isnan(b.x) || isnan(b.e))
 	{
-		return lBI{NAN, NAN};
+		return (struct lBI){NAN, NAN};
 	}
-	if (lBI_g(b, lBI{0, 0}))
+	if (lBI_g(b, (struct lBI){0, 0}))
 	{
 		return lBI_atan(lBI_div(a, b));
 	}
-	else if (lBI_ge(a, lBI{0, 0}) && lBI_l(b, lBI{0, 0}))
+	else if (lBI_ge(a, (struct lBI){0, 0}) && lBI_l(b, (struct lBI){0, 0}))
 	{
 		return lBI_plus(lBI_atan(lBI_div(a, b)), lBI_PI);
 	}
-	else if (lBI_l(a, lBI{0, 0}) && lBI_l(b, lBI{0, 0}))
+	else if (lBI_l(a, (struct lBI){0, 0}) && lBI_l(b, (struct lBI){0, 0}))
 	{
 		return lBI_minus(lBI_atan(lBI_div(a, b)), lBI_PI);
 	}
-	else if (lBI_g(a, lBI{0, 0}))
+	else if (lBI_g(a, (struct lBI){0, 0}))
 	{
 		return int_to_lBI(M_PI / 2);
 	}
-	else if (lBI_l(a, lBI{0, 0}))
+	else if (lBI_l(a, (struct lBI){0, 0}))
 	{
 		return int_to_lBI(- M_PI / 2);
 	}
@@ -899,29 +909,83 @@ struct lBI lBI_atan2(struct lBI a, struct lBI b)
 	{
 		return lBI_NAN;
 	}
-
 }
 struct lBI lBI_gamma(struct lBI a)
 {
-	// Thanks for breaketernity.js!
-	// \ln\Gamma(x)\approx \frac12\ln(2\pi) +(t+\frac12)\ln t-t +\frac1{12t}-\frac1{360t^3} +\frac1{1260t^5}-\frac1{1680t^7}, \qquad t=x-1
-	if (a.x < 0)
+	if (isnan(a.x) || isnan(a.e))
 	{
-		return lBI_div((struct lBI){1, 0}, a);
+		return (struct lBI){NAN, NAN};
 	}
-	struct lBI t = lBI_minus(a, lBI{1, 0});
-	lBI a1 = lBI_multi(lBI_div((struct lBI){1, 0}, (struct lBI){2, 0}), lBI_log(lBI_multi((struct lBI){2, 0}, lBI_PI)));
-	a1 = lBI_plus(a1, lBI_multi(lBI_plus(t, lBI_div((struct lBI){1, 0}, (struct lBI){2, 0})), lBI_log(t)));
-	a1 = lBI_minus(a1, t);
-	a1 = lBI_plus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){1.2, 1}, t)));
-	a1 = lBI_minus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){3.6, 2}, lBI_pow(t, (struct lBI){3, 0}))));
-	a1 = lBI_plus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){1.26, 3}, lBI_pow(t, (struct lBI){5, 0}))));
-	a1 = lBI_minus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){1.68, 3}, lBI_pow(t, (struct lBI){7, 0}))));
-	return lBI_pow(lBI_E, a1);
+	if (a.x <= 0)
+	{
+		if (lBI_e(lBI_mod(a, (struct lBI){1, 0}), (struct lBI){0, 0}))
+		{
+			return (struct lBI){NAN, NAN};
+		}
+		else
+		{
+			return lBI_div(lBI_PI, lBI_multi(lBI_sin(lBI_multi(lBI_PI, a)), lBI_gamma(lBI_minus((struct lBI){1, 0}, a))));
+		}
+	}
+	if (lBI_ge(a, (struct lBI){1, 1}))
+	{
+		return lBI_pow(lBI_E, lBI_lgamma(a));
+	}
+    struct lBI t = lBI_plus(a, (struct lBI){4.5, 0});
+    struct lBI x = (struct lBI){1.000000000190015, 0};
+    x = lBI_plus(x,  lBI_div((struct lBI){7.618009172947146,  1}, a));
+    x = lBI_minus(x, lBI_div((struct lBI){8.650532032941677,  1}, lBI_plus(a, (struct lBI){1, 0})));
+    x = lBI_plus(x,  lBI_div((struct lBI){2.401409824083091,  1}, lBI_plus(a, (struct lBI){2, 0})));
+    x = lBI_minus(x, lBI_div((struct lBI){1.231739572450155,  0}, lBI_plus(a, (struct lBI){3, 0})));
+    x = lBI_plus(x,  lBI_div((struct lBI){1.208650973866179, -3}, lBI_plus(a, (struct lBI){4, 0})));
+    x = lBI_minus(x, lBI_div((struct lBI){5.395239384953,    -6}, lBI_plus(a, (struct lBI){5, 0})));
+    return lBI_multi(lBI_multi(lBI_sqrt(lBI_multi((struct lBI){2, 0}, lBI_PI)), lBI_pow(t, lBI_minus(a, (struct lBI){5, -1}))), lBI_multi(lBI_pow(lBI_E, lBI_neg(t)), x));
+}
+struct lBI lBI_tgamma(struct lBI a)
+{
+	return lBI_gamma(a);
+}
+struct lBI lBI_lgamma(struct lBI a)
+{
+	if (lBI_l(a, (struct lBI){1, 1}))
+	{
+		return lBI_log(lBI_gamma(a));
+	}
+	else
+	{
+		struct lBI t = lBI_minus(a, (struct lBI){1, 0});
+		struct lBI a1 = lBI_multi(lBI_div((struct lBI){1, 0}, (struct lBI){2, 0}), lBI_log(lBI_multi((struct lBI){2, 0}, lBI_PI)));
+		a1 = lBI_plus(a1, lBI_multi(lBI_plus(t, lBI_div((struct lBI){1, 0}, (struct lBI){2, 0})), lBI_log(t)));
+		a1 = lBI_minus(a1, t);
+		a1 = lBI_plus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){1.2, 1}, t)));
+		a1 = lBI_minus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){3.6, 2}, lBI_pow(t, (struct lBI){3, 0}))));
+		a1 = lBI_plus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){1.26, 3}, lBI_pow(t, (struct lBI){5, 0}))));
+		a1 = lBI_minus(a1, lBI_div((struct lBI){1, 0}, lBI_multi((struct lBI){1.68, 3}, lBI_pow(t, (struct lBI){7, 0}))));
+		return a1;
+	}
 }
 struct lBI lBI_fact(struct lBI a)
 {
 	return lBI_gamma(lBI_plus(a, (struct lBI){1, 0}));
+}
+struct lBI lBI_sgn(struct lBI a)
+{
+	if (lBI_g(a, (struct lBI){0, 0}))
+	{
+		return (struct lBI){1, 0};
+	}
+	else if (lBI_l(a, (struct lBI){0, 0}))
+	{
+		return (struct lBI){-1, 0};
+	}
+	else if (lBI_e(a, (struct lBI){0, 0}))
+	{
+		return (struct lBI){0, 0};
+	}
+	else
+	{
+		return (struct lBI){NAN, NAN};
+	}
 }
 bool lBI_isnan(struct lBI a)
 {

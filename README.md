@@ -17,7 +17,7 @@
 # `lbi_c.h`
 `lbi.h`的 C 语言版本。
 
-使用`struct lBI`创建大整数变量。
+使用`struct lBI`创建大数变量。
 
 几乎所有函数都带有`lBI_`前缀，但`int_to_lBI()`、`str_to_lBI()`、`input_lBI()`和`print_lBI()`除外。
 
@@ -25,12 +25,14 @@
 
 这是一个大整数运算库，使用 Python 编写。
 
-使用`lBI`创建大整数变量。
+使用`lBI`创建大数变量。
 
 `print()`适用。
 
 更新记录（`lbi.h`）
 ---
+2026/12/13 UPD：新增`loong::tgamma()`、`loong::lgamma()`和`loong::sgn()`。改善了阶乘函数的准确性。
+
 2026/12/5 UPD：修复了一些bug。
 
 2026/11/30 UPD：新增`loong::gamma()`和`loong::fact()`函数。
@@ -108,6 +110,8 @@
 
 更新记录（`lbi_c.h`）
 ---
+2026/12/13 UPD：新增`lBI_tgamma()`、`lBI_lgamma()`和`lBI_sgn()`。改善了阶乘函数的准确性。
+
 2026/12/5 UPD：修复了一些bug。
 
 2026/11/30 UPD：新增`lBI_gamma()`和`lBI_fact()`函数。

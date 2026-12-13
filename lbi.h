@@ -36,6 +36,11 @@ namespace loong
 	lBI lBI_multi(lBI a, lBI b);
 	lBI lBI_div(lBI a, lBI b);
 	lBI lBI_mod(lBI a, lBI b);
+	lBI plus(lBI a, lBI b);
+	lBI minus(lBI a, lBI b);
+	lBI multi(lBI a, lBI b);
+	lBI div(lBI a, lBI b);
+	lBI mod(lBI a, lBI b);
 	lBI floor(lBI a);
 	lBI ceil(lBI a);
 	lBI round(lBI a);
@@ -64,7 +69,10 @@ namespace loong
 	lBI atan(lBI a);
 	lBI atan2(lBI a, lBI b);
 	lBI gamma(lBI a);	
+	lBI tgamma(lBI a);	
+	lBI lgamma(lBI a);	
 	lBI fact(lBI a);
+	lBI sgn(lBI a);
 	bool isnan(lBI a);
 	lBI lBI_format(lBI a);
 	lBI print_lBI(lBI a, int b = 9, bool c = 0);
@@ -2023,6 +2031,26 @@ namespace loong
 	{
 		return a % b;
 	}
+	lBI plus(lBI a, lBI b)
+	{
+		return a + b;
+	}
+	lBI minus(lBI a, lBI b)
+	{
+		return a - b;
+	}
+	lBI multi(lBI a, lBI b)
+	{
+		return a * b;
+	}
+	lBI div(lBI a, lBI b)
+	{
+		return a / b;
+	}
+	lBI mod(lBI a, lBI b)
+	{
+		return a % b;
+	}
 	lBI floor(lBI a)
 	{
 		return a - a % lBI(1, 0);
@@ -2349,17 +2377,78 @@ namespace loong
 	}
 	lBI gamma(lBI a)
 	{
-		// \ln\Gamma(x)\approx \frac12\ln(2\pi) +(t+\frac12)\ln t-t +\frac1{12t}-\frac1{360t^3} +\frac1{1260t^5}-\frac1{1680t^7}, \qquad t=x-1
-		if (a.x < 0)
+		if (std::isnan(a.x) || std::isnan(a.e))
 		{
-			return lBI(1, 0) / a;
+			return lBI(NAN, NAN);
 		}
-		lBI t = a - lBI(1, 0);
-		return pow(lBI_E, lBI(1.0 / 2.0) * log(2 * lBI_PI) + (t + lBI(1.0 / 2.0)) * log(t) - t + lBI(1.0 / 12.0) * lBI(1, 0) / t - lBI(1.0 / 360.0) * lBI(1, 0) / pow(t, lBI(3, 0)) + lBI(1.0 / 1260.0) * lBI(1, 0) / pow(t, lBI(5, 0)) - lBI(1.0 / 1680.0) * lBI(1, 0) / pow(t, lBI(7, 0)));
+		if (a.x <= 0)
+		{
+			if (a % lBI(1, 0) == lBI(0, 0))
+			{
+				return lBI(NAN, NAN);
+			}
+			else
+			{
+				return lBI_PI / (sin(lBI_PI * a) * gamma(lBI(1, 0) - a));
+			}
+		}
+		if (a >= lBI(1, 1))
+		{
+			return pow(lBI_E, lgamma(a));
+	    }
+    	lBI t = a + lBI(4.5, 0);
+    	lBI x = lBI(1.000000000190015, 0)
+             	+ lBI(7.618009172947146,  1) / a
+             	- lBI(8.650532032941677,  1) / (a + lBI(1, 0))
+             	+ lBI(2.401409824083091,  1) / (a + lBI(2, 0))
+             	- lBI(1.231739572450155,  0) / (a + lBI(3, 0))
+             	+ lBI(1.208650973866179, -3) / (a + lBI(4, 0))
+             	- lBI(5.395239384953,    -6) / (a + lBI(5, 0));
+    	return sqrt(lBI(2, 0) * lBI_PI) * pow(t, a - lBI(5, -1)) * pow(lBI_E, - t) * x;
+	}
+	lBI tgamma(lBI a)
+	{
+		return gamma(a);
+	}
+	lBI lgamma(lBI a)
+	{
+		if (a < lBI(1, 1))
+		{
+			return log(abs(gamma(a)));
+		}
+		else
+		{
+			lBI t = a - lBI(1, 0);
+			return lBI(1.0 / 2.0) * log(2 * lBI_PI) + (t + lBI(1.0 / 2.0)) * log(t) 
+		        - t 
+		        + lBI(1.0 / 12.0) * lBI(1, 0) / t 
+		        - lBI(1.0 / 360.0) * lBI(1, 0) / pow(t, lBI(3, 0)) 
+		        + lBI(1.0 / 1260.0) * lBI(1, 0) / pow(t, lBI(5, 0)) 
+	            - lBI(1.0 / 1680.0) * lBI(1, 0) / pow(t, lBI(7, 0));
+		}
 	}
 	lBI fact(lBI a)
 	{
 		return gamma(a + lBI(1, 0));
+	}
+	lBI sgn(lBI a)
+	{
+		if (a > lBI(0, 0))
+		{
+			return lBI(1, 0);
+		}
+		else if (a < lBI(0, 0))
+		{
+			return lBI(-1, 0);
+		}
+		else if (a == lBI(0, 0))
+		{
+			return lBI(0, 0);
+		}
+		else
+		{
+			return lBI(NAN, NAN);
+		}
 	}
 	bool isnan(lBI a)
 	{
